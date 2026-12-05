@@ -1,10 +1,15 @@
 # CLAUDE.md — dotfiles-MacBook
 
-Project memory for Claude Code, auto-loaded every session. For the shared Core
-rules (the load order, the "is it Core?" test, the manifest contract) see
-dotfiles-core's [`README.md`](https://github.com/dotgibson/dotfiles-core/blob/main/README.md) and
-[`CONTRIBUTING.md`](https://github.com/dotgibson/dotfiles-core/blob/main/CONTRIBUTING.md) — upstream, not in `core/`, which
-vendors only what a machine actually runs.
+Project memory for Claude Code, auto-loaded every session. The rules every dotgibson
+repo shares (the system and its layers, `core/` being read-only, the `make` vocabulary,
+no tooling attribution, commit conventions) are vendored from Core and pulled in here:
+
+@core/CLAUDE.fleet.md
+
+This file says only what is true of this repo. For the Core rules that are not fleet-wide
+(the load order, the manifest contract) see dotfiles-core's
+[`README.md`](https://github.com/dotgibson/dotfiles-core/blob/main/README.md) and
+[`CONTRIBUTING.md`](https://github.com/dotgibson/dotfiles-core/blob/main/CONTRIBUTING.md).
 
 ## What this repo is
 
@@ -13,10 +18,7 @@ model (Core → OS-native → Role). Its own lineage — built directly on **Hom
 
 ## The rule that bites
 
-`core/` is a **vendored copy of [dotfiles-core](https://github.com/dotgibson/dotfiles-core)** — it
-is *not* editable here. Anything you change under `core/` is overwritten on the
-next sync, and a local pre-commit guard plus the `core-integrity` CI job both
-reject a hand-edit before it can land.
+`core/` is vendored Core and read-only here: fix it upstream (see the fleet rules above).
 
 To change shared Core config, edit it **in dotfiles-core**. From there it reaches
 this repo on its own: a Core *release* fans out a `sync/core-vX.Y.Z` PR to every
@@ -27,15 +29,6 @@ is a reminder, not an action. After merging a sync PR:
 ./bootstrap.sh --links-only   # re-wire any new/changed Core files
 make test-repo                # prove the new Core still loads (exercises the loader)
 ```
-
-`git subtree` is **not the mechanism** and has not been since
-dotgibson/dotfiles-core#587: the fan-out does a pinned fetch plus
-`git read-tree --prefix=core/`, with `core.lock` recording the commit. A **manual**
-`git subtree pull` is therefore worse than unsupported — it moves `core/` but not
-`core.lock`, and `core-integrity` then reports the fresh tree as tampered. There is no
-local fix: `core.lock` is written by `sync-core.sh` in `dotfiles-core`, in the same commit
-as the vendor. Re-run the fan-out (`make sync` in a Core checkout) instead
-(dotgibson/dotfiles-core#593). `core/VENDORING.md` has the mechanism.
 
 What belongs **here** is only the OS-native layer: the `Brewfile`, OS overlays, desktop tooling, and the bootstrap.
 
