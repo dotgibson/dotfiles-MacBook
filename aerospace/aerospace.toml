@@ -68,6 +68,14 @@ exec-on-workspace-change = [
 # cursor_jump on window_focus.)
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
+# Remote desktops get the keyboard. While Windows App (Microsoft Remote Desktop) is focused,
+# AeroSpace drops into the empty `passthrough` mode, so alt-enter, alt-hjkl and friends reach
+# the remote i3 / GlazeWM instead of opening a local Ghostty. Any other app puts `main` back.
+# Escape hatch if focus ever sticks: cmd-alt-ctrl-p.
+on-focus-changed = [
+  'exec-and-forget PATH=/opt/homebrew/bin:/usr/local/bin:$PATH; if [ "$(aerospace list-windows --focused --format %{app-bundle-id})" = com.microsoft.rdc.macos ]; then aerospace mode passthrough; else aerospace mode main; fi',
+]
+
 # Keep workspaces 1–5 alive even when empty so the sketchybar spaces widget always renders the
 # full row (the bar enumerates these on launch). GlazeWM ships the same five workspaces.
 persistent-workspaces = ['1', '2', '3', '4', '5']
@@ -164,6 +172,12 @@ alt-r = 'mode resize'
 
 # Reload the config (GlazeWM: wm-reload-config)
 alt-shift-r = 'reload-config'
+
+# ── Passthrough mode ────────────────────────────────────────────────────────────────────────
+# Entered automatically while a remote desktop is focused (on-focus-changed above). It binds
+# one key, so every other shortcut goes to the remote session.
+[mode.passthrough.binding]
+cmd-alt-ctrl-p = 'mode main'
 
 # ── Resize mode ─────────────────────────────────────────────────────────────────────────────
 # Identical to GlazeWM's resize binding-mode: h/l size width, k/j size height, esc/enter exit.
