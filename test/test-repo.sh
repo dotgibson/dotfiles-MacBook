@@ -1081,6 +1081,14 @@ if [[ -s "$REPO/ghostty/config" ]]; then
   else
     no "ghostty/config has non-comment line(s) without '='" "$(printf '%s' "$bad" | head -3)"
   fi
+  # Ghostty strips double quotes from a value but not single ones: a single-quoted font name
+  # matches no font, and it falls back to its built-in JetBrains Mono without a word.
+  bad="$(grep -E "^[[:space:]]*[a-z-]+[[:space:]]*=[[:space:]]*'" "$REPO/ghostty/config" || true)"
+  if [[ -z "$bad" ]]; then
+    ok "ghostty/config: no single-quoted value (Ghostty would keep the quotes)"
+  else
+    no "ghostty/config has single-quoted value(s), which Ghostty reads literally" "$(printf '%s' "$bad" | head -3)"
+  fi
 else
   no "ghostty/config is missing or empty" "expected a seeded config at ghostty/config"
 fi
