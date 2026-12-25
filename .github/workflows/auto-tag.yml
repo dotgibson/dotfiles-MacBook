@@ -72,7 +72,7 @@ concurrency:
 
 jobs:
   tag:
-    uses: dotgibson/dotfiles-core/.github/workflows/auto-tag-call.yml@8010fe909b31ba163f1c44a78e57ed01e5beaa08 # v7.21.0
+    uses: dotgibson/dotfiles-core/.github/workflows/auto-tag-call.yml@747664e53872cc288f85af8a8421a92b6031ca91 # v7.22.1
     # `inputs` is empty on a push event, so this reads `patch` there and the chosen
     # component on a dispatch. One caller, both flows.
     with:
