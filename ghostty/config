@@ -8,13 +8,17 @@ macos-window-buttons = hidden
 macos-titlebar-style = hidden
 
 # Font
-font-family = 'CaskaydiaCove Nerd Font'
+# No single quotes: Ghostty strips only double ones, so a single-quoted name is looked up with
+# the quotes in it, matches nothing, and falls back to the built-in JetBrains Mono. That is how
+# this terminal ran for months while the file said CaskaydiaCove; the name below is the font it
+# was really showing. The Linux and Windows terminals use the same one.
+font-family = JetBrainsMono Nerd Font
 font-size = 16
 font-thicken = true
 # Programming ligatures. Ghostty expects OpenType feature TAGS (unquoted, one per
 # line, repeatable) — not `"+ligatures"`, which is not a real tag and was silently
 # ignored, so ligatures fell back to default behavior. `calt` (contextual
-# alternates) drives CaskaydiaCove's -> => != etc.; `liga` enables standard ligatures.
+# alternates) drives JetBrains Mono's -> => != etc.; `liga` enables standard ligatures.
 font-feature = calt
 font-feature = liga
 
