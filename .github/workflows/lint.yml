@@ -33,4 +33,4 @@ permissions:
 
 jobs:
   lint:
-    uses: dotgibson/dotfiles-core/.github/workflows/lint-call.yml@84a09f26b2df0bad06b9a0c941411cc1957520f5 # v7.24.0
+    uses: dotgibson/dotfiles-core/.github/workflows/lint-call.yml@68778d491c18baddeca57648fb63613910dade5f # v7.25.0
