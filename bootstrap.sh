@@ -663,8 +663,23 @@ link() { # link <src> <dest>
   n_linked=$((n_linked + 1))
 }
 
+# is_intel_mac — true only on a Mac with an Intel CPU. `uname -m` alone is not enough: a
+# shell running under Rosetta reports x86_64 on Apple Silicon, so ask the hardware too
+# (hw.optional.arm64 is 1 there even under Rosetta, and does not exist on Intel).
+is_intel_mac() {
+  [[ "$(uname -s)" == "Darwin" && "$(uname -m)" == "x86_64" ]] || return 1
+  [[ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" != "1" ]]
+}
+
 # ── provision (Homebrew + packages) ──────────────────────────────────────────
 provision() {
+  # Say it BEFORE the long part, and never stop for it: Homebrew still installs on Intel,
+  # it just no longer builds packages for it. A WARNING, so the exit code is unchanged and
+  # the closing summary repeats it after `brew bundle` has scrolled this line away. Dates
+  # are Homebrew's own (https://docs.brew.sh/Support-Tiers#future-macos-support).
+  if ((NO_BREW == 0)) && is_intel_mac; then
+    warn_note "Intel Mac: Homebrew no longer builds packages for Intel, so some installs compile from source (slow) or fail, and it stops running on Intel in or after September 2027 — see README.md, \"Intel Macs\""
+  fi
   # STOP when the Command Line Tools are missing. `xcode-select --install` only SPAWNS a GUI
   # installer and returns immediately — it does not wait, and any failure was swallowed by
   # `|| true`. The old code printed "then re-run" and then carried straight on into the

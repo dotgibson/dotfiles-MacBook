@@ -432,6 +432,45 @@ else
 fi
 prov_clean
 
+# ── case 1b: an Intel Mac is warned, and nothing else changes ─────────────────
+# Runs everywhere: the CPU is faked with uname/sysctl stubs, and the missing-CLT stop just
+# above ends each run right after the warning. Three machines, because the middle one is the
+# trap: under Rosetta an Apple Silicon Mac says x86_64 too, and must NOT be warned.
+intel_case() { # intel_case <uname -m> <hw.optional.arm64, or ""> [bootstrap args...] → OUT, RC
+  local mach="$1" arm="$2" t
+  shift 2
+  prov_sandbox
+  # shellcheck disable=SC2016  # $1 must expand when the STUB runs, not when it is written
+  printf '#!/bin/sh\ncase "$1" in -s) echo Darwin ;; -m) echo %s ;; *) echo Darwin ;; esac\n' "$mach" >"$PBIN/uname"
+  if [[ -n "$arm" ]]; then
+    printf '#!/bin/sh\necho %s\n' "$arm" >"$PBIN/sysctl"
+  else
+    printf '#!/bin/sh\nexit 1\n' >"$PBIN/sysctl"
+  fi
+  printf '#!/bin/sh\nexit 1\n' >"$PBIN/xcode-select"
+  chmod +x "$PBIN/uname" "$PBIN/sysctl" "$PBIN/xcode-select"
+  for t in uname sysctl xcode-select; do
+    shim_wins "$PBIN" "$t" || return 1
+  done
+  prov_run /nonexistent/brew "$@"
+}
+if intel_case x86_64 ""; then
+  assert_contains "Intel Mac: warned that Homebrew is leaving" "$OUT" "Intel Mac: Homebrew no longer builds packages"
+  assert_contains "Intel Mac: the run carries on past the warning" "$OUT" "Xcode Command Line Tools are required"
+  prov_clean
+  intel_case x86_64 1
+  assert_not_contains "Apple Silicon under Rosetta: not called an Intel Mac" "$OUT" "Intel Mac:"
+  prov_clean
+  intel_case arm64 1
+  assert_not_contains "Apple Silicon: no Intel warning" "$OUT" "Intel Mac:"
+  prov_clean
+  intel_case x86_64 "" --no-brew
+  assert_not_contains "Intel Mac with --no-brew: nothing to warn about" "$OUT" "Intel Mac:"
+else
+  skipt "Intel Mac warning (a uname/sysctl stub cannot win the PATH race here)"
+fi
+prov_clean
+
 # Cases 2-7 all need provisioning to be reachable, i.e. real Command Line Tools.
 if ! command -v xcode-select >/dev/null 2>&1 || ! xcode-select -p >/dev/null 2>&1; then
   skipt "provision() installer branches (no Command Line Tools — provisioning cannot run here)"

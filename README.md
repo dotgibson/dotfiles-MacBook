@@ -62,7 +62,8 @@
 
 [![dotfiles-MacBook — terminal demo][product-screenshot]](https://dotgibson.g3rt.com)
 
-**`dotfiles-MacBook` is the OS-native layer for macOS** (Apple Silicon / Intel) —
+**`dotfiles-MacBook` is the OS-native layer for macOS** (Apple Silicon; [Intel](#intel-macs)
+while Homebrew still runs there) —
 one node in a cross-platform dotfiles system. The shared **Core** (zsh, tmux,
 Neovim, git, starship, mise) is authored once in
 [`dotfiles-core`](https://github.com/dotgibson/dotfiles-core) and vendored under
@@ -107,6 +108,21 @@ A Mac and the Xcode [Command Line Tools](https://developer.apple.com/documentati
 (`xcode-select --install`) — that brings Git. `bootstrap.sh` provisions the rest
 via Homebrew. Already have a Mac configured a different way? See the
 [migration guide][migration] to move onto this layout safely.
+
+### Intel Macs
+
+Apple Silicon is the supported target. An Intel Mac still works, but on borrowed time,
+because everything here is installed through Homebrew:
+
+- **Now:** Homebrew lists Intel Macs as unsupported (Tier 3) and has stopped building
+  packages for them. Older packages still download; newer versions compile from source,
+  which is slow and can fail.
+- **In or after September 2027:** Homebrew will stop running on Intel Macs, and so will
+  the package half of this bootstrap. `./bootstrap.sh --links-only` does not need Homebrew.
+- **macOS itself:** Tahoe 26 is the last version for Intel hardware.
+
+`./bootstrap.sh` prints a warning on an Intel Mac and then carries on. The dates are from
+Homebrew's [Support Tiers](https://docs.brew.sh/Support-Tiers#future-macos-support) page.
 
 ### Installation
 
