@@ -14,4 +14,4 @@ permissions:
 
 jobs:
   guard:
-    uses: dotgibson/dotfiles-core/.github/workflows/core-integrity-call.yml@25c10c00dfb2210c8826dc387ea716d97c097a0d # v7.26.0
+    uses: dotgibson/dotfiles-core/.github/workflows/core-integrity-call.yml@453dbe576e7a1b30f7492aa557ff36b6a4574784 # v7.26.1

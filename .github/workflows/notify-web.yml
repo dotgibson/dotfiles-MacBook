@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   dispatch:
-    uses: dotgibson/dotfiles-core/.github/workflows/notify-web-call.yml@25c10c00dfb2210c8826dc387ea716d97c097a0d # v7.26.0
+    uses: dotgibson/dotfiles-core/.github/workflows/notify-web-call.yml@453dbe576e7a1b30f7492aa557ff36b6a4574784 # v7.26.1
     secrets:
       # Least privilege: pass ONLY the secrets the reusable needs, not `inherit`. The
       # reusable mints a short-lived dotfiles-web-scoped GitHub App token from this key plus
