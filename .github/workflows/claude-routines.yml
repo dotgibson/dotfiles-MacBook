@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   claude-routines:
-    uses: dotgibson/dotfiles-core/.github/workflows/claude-routines-call.yml@453dbe576e7a1b30f7492aa557ff36b6a4574784 # v7.26.1
+    uses: dotgibson/dotfiles-core/.github/workflows/claude-routines-call.yml@a27f7c4fb0c1645afec45109498df6bf354228d3 # v7.27.0
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     with:
