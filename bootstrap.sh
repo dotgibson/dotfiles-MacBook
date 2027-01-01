@@ -673,11 +673,21 @@ is_intel_mac() {
 
 # ── provision (Homebrew + packages) ──────────────────────────────────────────
 provision() {
-  # Say it BEFORE the long part, and never stop for it: Homebrew still installs on Intel,
-  # it just no longer builds packages for it. A WARNING, so the exit code is unchanged and
-  # the closing summary repeats it after `brew bundle` has scrolled this line away. Dates
-  # are Homebrew's own (https://docs.brew.sh/Support-Tiers#future-macos-support).
+  # Two different Intel Macs. With Homebrew already there the run still works, so this is a
+  # WARNING: the exit code is unchanged and the closing summary repeats it after `brew bundle`
+  # has scrolled this line away. Dates are Homebrew's own
+  # (https://docs.brew.sh/Support-Tiers#future-macos-support).
+  #
+  # WITHOUT Homebrew it cannot work: the official installer aborts on any Mac that is not
+  # Apple Silicon. Stop here, before the Command Line Tools download and before the
+  # installer, and name the command that does work. Nothing has been changed yet.
   if ((NO_BREW == 0)) && is_intel_mac; then
+    if ! command -v "$BREW" >/dev/null 2>&1; then
+      err "Intel Mac without Homebrew: Homebrew's installer no longer accepts Intel Macs, so the packages cannot be installed"
+      info "nothing was changed. To link the config without Homebrew, run: ./bootstrap.sh --links-only"
+      info "what that leaves out is in README.md, \"Intel Macs\""
+      exit 1
+    fi
     warn_note "Intel Mac: Homebrew no longer builds packages for Intel, so some installs compile from source (slow) or fail, and it stops running on Intel in or after September 2027 — see README.md, \"Intel Macs\""
   fi
   # STOP when the Command Line Tools are missing. `xcode-select --install` only SPAWNS a GUI

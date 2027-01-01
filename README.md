@@ -63,7 +63,7 @@
 [![dotfiles-MacBook — terminal demo][product-screenshot]](https://dotgibson.g3rt.com)
 
 **`dotfiles-MacBook` is the OS-native layer for macOS** (Apple Silicon; [Intel](#intel-macs)
-while Homebrew still runs there) —
+only where Homebrew is already installed) —
 one node in a cross-platform dotfiles system. The shared **Core** (zsh, tmux,
 Neovim, git, starship, mise) is authored once in
 [`dotfiles-core`](https://github.com/dotgibson/dotfiles-core) and vendored under
@@ -111,18 +111,24 @@ via Homebrew. Already have a Mac configured a different way? See the
 
 ### Intel Macs
 
-Apple Silicon is the supported target. An Intel Mac still works, but on borrowed time,
-because everything here is installed through Homebrew:
+Apple Silicon is the supported target. On an Intel Mac it depends on whether Homebrew is
+already installed, because every package here comes through Homebrew:
 
-- **Now:** Homebrew lists Intel Macs as unsupported (Tier 3) and has stopped building
-  packages for them. Older packages still download; newer versions compile from source,
-  which is slow and can fail.
-- **In or after September 2027:** Homebrew will stop running on Intel Macs, and so will
-  the package half of this bootstrap. `./bootstrap.sh --links-only` does not need Homebrew.
+- **Without Homebrew (a new or wiped Intel Mac):** the packages cannot be installed.
+  Homebrew's installer now refuses every Mac that is not Apple Silicon, so
+  `./bootstrap.sh` stops before changing anything. Use `./bootstrap.sh --links-only`
+  instead: it links the config and needs no Homebrew. You install the tools yourself, and
+  the shell leaves out the features of any tool that is missing.
+- **With Homebrew already installed:** `./bootstrap.sh` prints a warning and carries on.
+  Homebrew lists Intel Macs as unsupported (Tier 3) and has stopped building packages for
+  them. Older packages still download; newer versions compile from source, which is slow
+  and can fail.
+- **In or after September 2027:** Homebrew will stop running on Intel Macs, and only
+  `--links-only` will be left.
 - **macOS itself:** Tahoe 26 is the last version for Intel hardware.
 
-`./bootstrap.sh` prints a warning on an Intel Mac and then carries on. The dates are from
-Homebrew's [Support Tiers](https://docs.brew.sh/Support-Tiers#future-macos-support) page.
+The dates are from Homebrew's
+[Support Tiers](https://docs.brew.sh/Support-Tiers#future-macos-support) page.
 
 ### Installation
 
