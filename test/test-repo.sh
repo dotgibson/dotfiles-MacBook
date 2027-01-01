@@ -371,7 +371,10 @@ prov_sandbox() {
   printf '#!/bin/sh\ntouch "$0.called"\nexit 0\n' >"$PBIN/mise"
   # shellcheck disable=SC2016  # $0 must expand when the STUB runs, not when it is written
   printf '#!/bin/sh\ntouch "$0.called"\nexit 0\n' >"$PBIN/pre-commit"
-  chmod +x "$PBIN/mise" "$PBIN/pre-commit"
+  # Answers "this is Apple Silicon" (hw.optional.arm64), so these cases reach the same branches
+  # on a real Intel Mac, which bootstrap.sh otherwise stops early. intel_case replaces it.
+  printf '#!/bin/sh\necho 1\n' >"$PBIN/sysctl"
+  chmod +x "$PBIN/mise" "$PBIN/pre-commit" "$PBIN/sysctl"
 }
 prov_run() { # prov_run <BOOTSTRAP_BREW value> [bootstrap args...] → OUT, RC
   local brewpath="$1"
