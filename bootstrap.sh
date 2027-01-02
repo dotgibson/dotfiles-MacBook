@@ -743,6 +743,7 @@ provision() {
     # Brewfile reads this variable on every desktop line. `rerun` carries it into the
     # by-hand command below, which would otherwise install what was just declined.
     local rerun="brew bundle --file=$REPO/Brewfile"
+    unset HOMEBREW_DOTFILES_NO_DESKTOP # the flags decide, not a value left in this shell
     if ! blib_want desktop; then
       export HOMEBREW_DOTFILES_NO_DESKTOP=1
       rerun="HOMEBREW_DOTFILES_NO_DESKTOP=1 $rerun"
