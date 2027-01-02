@@ -75,8 +75,8 @@ check "tmux starts with the configuration" tmux new-session -d -s t
 tmux kill-server
 
 section "Neovim"
-# Lazy notes a plugin that failed and still quits with 0, so ask it.
-failed='lua for _, p in ipairs(require("lazy").plugins()) do if require("lazy.core.plugin").has_errors(p) then print("failed: " .. p.name) vim.g.failed = 1 end end if vim.g.failed then vim.cmd("cquit") end'
+# Lazy notes a plugin that failed and still quits with 0, so ask it, and for the reason.
+failed='lua for _, p in ipairs(require("lazy").plugins()) do for _, t in ipairs(p._.tasks or {}) do if t:has_errors() then print("\nfailed: " .. p.name .. ", " .. t.name .. ": " .. t:output()) vim.g.failed = 1 end end end if vim.g.failed then vim.cmd("cquit") end'
 nvim --headless '+Lazy! restore' "+$failed" +qa >"$log/nvim.log" 2>&1 || bad "plugin install: $(tail -n 20 "$log/nvim.log")"
 if nvim --headless README.md +qa >"$log/nvim2.log" 2>&1 && ! grep -qE 'E[0-9]+:|Error' "$log/nvim2.log"; then
   ok "Neovim starts"
