@@ -501,6 +501,34 @@ else
 fi
 prov_clean
 
+# ── case 1c: an old macOS is warned about, and the run carries on ─────────────
+# Same trick as 1b: the version is faked, and the missing-CLT stop ends the run.
+macos_case() { # macos_case <sw_vers answer> [bootstrap args...] → OUT, RC
+  local version="$1"
+  shift
+  prov_sandbox
+  printf '#!/bin/sh\necho %s\n' "$version" >"$PBIN/sw_vers"
+  printf '#!/bin/sh\nexit 1\n' >"$PBIN/xcode-select"
+  chmod +x "$PBIN/sw_vers" "$PBIN/xcode-select"
+  shim_wins "$PBIN" sw_vers && shim_wins "$PBIN" xcode-select || return 1
+  prov_run /nonexistent/brew "$@"
+}
+if macos_case 14.7.1; then
+  assert_contains "macOS 14: warned" "$OUT" "macOS 14.7.1 is older than macOS 15"
+  assert_contains "macOS 14: the run carries on past the warning" "$OUT" "Xcode Command Line Tools are required"
+  prov_clean
+  for version in 15.0 26.2 27.0.1; do
+    macos_case "$version"
+    assert_not_contains "macOS $version: no warning" "$OUT" "is older than macOS"
+    prov_clean
+  done
+  macos_case 14.7.1 --no-brew
+  assert_not_contains "macOS 14 with --no-brew: nothing to warn about" "$OUT" "is older than macOS"
+else
+  skipt "old macOS warning (a sw_vers stub cannot win the PATH race here)"
+fi
+prov_clean
+
 # Cases 2-7 all need provisioning to be reachable, i.e. real Command Line Tools.
 if ! command -v xcode-select >/dev/null 2>&1 || ! xcode-select -p >/dev/null 2>&1; then
   skipt "provision() installer branches (no Command Line Tools — provisioning cannot run here)"

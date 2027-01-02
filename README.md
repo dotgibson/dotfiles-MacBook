@@ -109,6 +109,13 @@ A Mac and the Xcode [Command Line Tools](https://developer.apple.com/documentati
 via Homebrew. Already have a Mac configured a different way? See the
 [migration guide][migration] to move onto this layout safely.
 
+### macOS version
+
+macOS 15 (Sequoia) or newer. On anything older `./bootstrap.sh` prints a warning and carries
+on: Homebrew has stopped building packages for those versions, so newer ones compile from
+source, which is slow and can fail. Homebrew drops its oldest version about once a year;
+macOS 15 goes in or after September 2027.
+
 ### Intel Macs
 
 Apple Silicon is the supported target. On an Intel Mac it depends on whether Homebrew is

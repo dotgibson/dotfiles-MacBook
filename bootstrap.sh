@@ -671,8 +671,26 @@ is_intel_mac() {
   [[ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" != "1" ]]
 }
 
+# The oldest macOS Homebrew fully supports. Below it Homebrew still runs but publishes no
+# packages. Goes up once a year, on the date in Homebrew's own table (15 leaves in or after
+# September 2027): https://docs.brew.sh/Support-Tiers#future-macos-support
+MIN_MACOS=15
+
+# old_macos — print this Mac's macOS version when it is older than MIN_MACOS, else fail.
+old_macos() {
+  local v
+  v="$(sw_vers -productVersion 2>/dev/null)" || return 1
+  [[ "${v%%.*}" =~ ^[0-9]+$ ]] && ((${v%%.*} < MIN_MACOS)) || return 1
+  printf '%s\n' "$v"
+}
+
 # ── provision (Homebrew + packages) ──────────────────────────────────────────
 provision() {
+  # A warning, not a stop: most installs still work, only slowly, and linking always does.
+  local old
+  if ((NO_BREW == 0)) && old="$(old_macos)"; then
+    warn_note "macOS $old is older than macOS $MIN_MACOS, the oldest version Homebrew supports: some packages compile from source (slow) or fail — see README.md, \"macOS version\""
+  fi
   # Two different Intel Macs. With Homebrew already there the run still works, so this is a
   # WARNING: the exit code is unchanged and the closing summary repeats it after `brew bundle`
   # has scrolled this line away. Dates are Homebrew's own
