@@ -132,9 +132,11 @@ brew "fastfetch"     # system/host info banner (os/macos.zsh aliases ff → fast
 #
 # ── Window management & keyboard (macOS desktop layer) ──────────────────────────
 # Fully-qualified names auto-tap on install — no separate `tap` lines needed.
-cask "nikitabobko/tap/aerospace"          # tiling WM, TOML-configured, no SIP disable (config: aerospace/)
-brew "FelixKratz/formulae/sketchybar"     # programmable menu bar (config: sketchybar/)
-brew "FelixKratz/formulae/borders"        # JankyBorders — focused-window ring (config: borders/; run via brew services)
+# `trusted: true`: Homebrew 6 refuses to load a package from a tap that is not its own until
+# you trust it (https://docs.brew.sh/Tap-Trust). This trusts that one package, not the whole tap.
+cask "nikitabobko/tap/aerospace", trusted: true       # tiling WM, TOML-configured, no SIP disable (config: aerospace/)
+brew "FelixKratz/formulae/sketchybar", trusted: true  # programmable menu bar (config: sketchybar/)
+brew "FelixKratz/formulae/borders", trusted: true     # JankyBorders — focused-window ring (config: borders/; run via brew services)
 cask "karabiner-elements"                 # keyboard remap: Caps→Ctrl/Esc + Tab-hyper layers (config: karabiner/)
 
 # ── Launcher ────────────────────────────────────────────────────────────────────
