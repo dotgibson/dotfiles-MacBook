@@ -68,6 +68,7 @@ bootstrap.sh — idempotent macOS provision + symlink wiring. Safe to re-run.
   ./bootstrap.sh --set-shell      make Homebrew zsh the login shell (chsh)
   ./bootstrap.sh --only zsh,nvim  link ONLY these module groups (zsh nvim tmux git prompt tools desktop)
   ./bootstrap.sh --skip desktop   link everything EXCEPT these module groups
+                                  (without `desktop`, its apps are not installed either)
   ./bootstrap.sh --uninstall      remove Core symlinks + restore backed-up files
   ./bootstrap.sh --dry-run, -n    print every planned action; change nothing
   ./bootstrap.sh --quiet, -q      show only CHANGES + the summary (quiet re-runs)
@@ -738,6 +739,15 @@ provision() {
   # no explanation.
   brew_shellenv || true
   if ((NO_BREW == 0)) && [[ -f "$REPO/Brewfile" ]]; then
+    # Deselecting the `desktop` group has to skip the APPS as well as their config: the
+    # Brewfile reads this variable on every desktop line. `rerun` carries it into the
+    # by-hand command below, which would otherwise install what was just declined.
+    local rerun="brew bundle --file=$REPO/Brewfile"
+    if ! blib_want desktop; then
+      export HOMEBREW_DOTFILES_NO_DESKTOP=1
+      rerun="HOMEBREW_DOTFILES_NO_DESKTOP=1 $rerun"
+      info "desktop not selected: leaving out the desktop apps (Ghostty, AeroSpace, SketchyBar, borders, Karabiner, Raycast, 1Password)"
+    fi
     # Escalate here, where Homebrew is genuinely required. Without this, a brew that exists
     # but whose shellenv failed reaches `brew bundle` as a bare `brew: command not found`
     # (exit 127) — the same misleading death this commit series removes from the installer
@@ -778,7 +788,7 @@ provision() {
       # one part of a bootstrap you can retry by hand; the wiring is not. Record it, keep
       # going, and let the run close as DEGRADED (exit 3) with the reason named.
       if ! "$BREW" bundle --file="$REPO/Brewfile"; then
-        fail_note "brew bundle failed — some formulae/casks are missing; re-run: brew bundle --file=$REPO/Brewfile"
+        fail_note "brew bundle failed — some formulae/casks are missing; re-run: $rerun"
       fi
     fi
   else

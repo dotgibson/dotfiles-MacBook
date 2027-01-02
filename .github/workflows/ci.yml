@@ -394,6 +394,15 @@ jobs:
       - name: Brewfile parses
         run: brew bundle list --file=Brewfile --all >/dev/null && echo "Brewfile OK"
 
+      # The real brew, because it is what decides which variables a Brewfile can see.
+      - name: Brewfile leaves out the desktop apps when asked
+        run: |
+          brew bundle list --file=Brewfile --all | sort >"$RUNNER_TEMP/all"
+          HOMEBREW_DOTFILES_NO_DESKTOP=1 brew bundle list --file=Brewfile --all | sort >"$RUNNER_TEMP/cli"
+          comm -23 "$RUNNER_TEMP/all" "$RUNNER_TEMP/cli" | tee "$RUNNER_TEMP/desktop"
+          [ "$(wc -l <"$RUNNER_TEMP/desktop")" -eq 7 ]
+          grep -qx 1password-cli "$RUNNER_TEMP/cli"
+
       # Real-Darwin smoke of the entry points: the symlink plan (catches a dead link
       # SOURCE, e.g. a renamed core file) and the defaults dry-run, both no-ops.
       - name: bootstrap + defaults dry-run (no mutations)

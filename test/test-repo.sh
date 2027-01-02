@@ -643,6 +643,29 @@ CURLSTUB2
   fi
   prov_clean
 
+  # ── case 6b: --skip desktop leaves the desktop APPS out, not only their config ──
+  # The Brewfile reads HOMEBREW_DOTFILES_NO_DESKTOP, so what provision() owes is that brew
+  # sees it exactly when the group is deselected. This brew fails its bundle on purpose:
+  # the by-hand command in the summary has to carry the variable too.
+  for nd_args in "" "--skip desktop" "--only zsh,git"; do
+    prov_sandbox
+    prov_ran=1
+    # shellcheck disable=SC2016  # $0/$* must expand when the STUB runs, not when written
+    printf '#!/bin/sh\necho "${HOMEBREW_DOTFILES_NO_DESKTOP:-unset} $*" >>"$0.log"\nexit 1\n' >"$PBIN/brew"
+    chmod +x "$PBIN/brew"
+    # shellcheck disable=SC2086  # deliberate split into flags
+    HOMEBREW_DOTFILES_NO_DESKTOP="" prov_run "$PBIN/brew" $nd_args
+    prov_blog="$(cat "$PBIN/brew.log" 2>/dev/null || true)"
+    if [[ -z "$nd_args" ]]; then
+      assert_contains "full run: brew bundle includes the desktop apps" "$prov_blog" "unset bundle --file=$REPO/Brewfile"
+      assert_not_contains "full run: nothing is said about leaving them out" "$OUT" "desktop not selected"
+    else
+      assert_contains "$nd_args: brew bundle is told to leave the desktop apps out" "$prov_blog" "1 bundle --file=$REPO/Brewfile"
+      assert_contains "$nd_args: the by-hand command leaves them out too" "$OUT" "re-run: HOMEBREW_DOTFILES_NO_DESKTOP=1 brew bundle --file=$REPO/Brewfile"
+    fi
+    prov_clean
+  done
+
   # ── case 7: --no-brew gates the INSTALLER too (bootstrap.sh:677, 753-754) ──
   # Pins a real past bug: --no-brew promised "skip Homebrew/brew bundle" but gated only the
   # bundle, so on a fresh Mac the flag still downloaded and ran the Homebrew installer.
