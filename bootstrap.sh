@@ -675,8 +675,11 @@ is_intel_mac() {
 # softwareupdate lists them only while the placeholder file exists; Homebrew's own installer
 # works the same way. sudo asks for the password in the terminal.
 install_clt_cli() {
-  local placeholder=/tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress label rc=0
+  # BOOTSTRAP_CLT_PLACEHOLDER is a test seam: the real path is Apple's, shared by the whole Mac.
+  local placeholder="${BOOTSTRAP_CLT_PLACEHOLDER:-/tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress}" label rc=0
   touch "$placeholder" || return 1
+  # Left behind, the file keeps every later softwareupdate listing these tools.
+  trap 'rm -f "$placeholder"; on_interrupt' INT TERM
   label="$(softwareupdate -l 2>/dev/null | sed -n 's/^ *\* *Label: *\(Command Line Tools.*\)$/\1/p' | sort -V | tail -n 1)" || label=""
   if [[ -n "$label" ]]; then
     info "installing $label (a large download; sudo asks for your password)"
@@ -685,6 +688,7 @@ install_clt_cli() {
     rc=1
   fi
   rm -f "$placeholder"
+  trap on_interrupt INT TERM # re-arm the normal interrupt handlers
   ((rc == 0)) && xcode-select -p >/dev/null 2>&1
 }
 
