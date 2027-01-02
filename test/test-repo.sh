@@ -647,14 +647,16 @@ CURLSTUB2
   # The Brewfile reads HOMEBREW_DOTFILES_NO_DESKTOP, so what provision() owes is that brew
   # sees it exactly when the group is deselected. This brew fails its bundle on purpose:
   # the by-hand command in the summary has to carry the variable too.
+  # Unset, not empty: to the Brewfile's Ruby an empty value counts as set.
+  unset HOMEBREW_DOTFILES_NO_DESKTOP
   for nd_args in "" "--skip desktop" "--only zsh,git"; do
     prov_sandbox
     prov_ran=1
     # shellcheck disable=SC2016  # $0/$* must expand when the STUB runs, not when written
-    printf '#!/bin/sh\necho "${HOMEBREW_DOTFILES_NO_DESKTOP:-unset} $*" >>"$0.log"\nexit 1\n' >"$PBIN/brew"
+    printf '#!/bin/sh\necho "${HOMEBREW_DOTFILES_NO_DESKTOP-unset} $*" >>"$0.log"\nexit 1\n' >"$PBIN/brew"
     chmod +x "$PBIN/brew"
     # shellcheck disable=SC2086  # deliberate split into flags
-    HOMEBREW_DOTFILES_NO_DESKTOP="" prov_run "$PBIN/brew" $nd_args
+    prov_run "$PBIN/brew" $nd_args
     prov_blog="$(cat "$PBIN/brew.log" 2>/dev/null || true)"
     if [[ -z "$nd_args" ]]; then
       assert_contains "full run: brew bundle includes the desktop apps" "$prov_blog" "unset bundle --file=$REPO/Brewfile"
