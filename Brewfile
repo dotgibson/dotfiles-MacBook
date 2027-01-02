@@ -16,6 +16,12 @@
 # (pinned SHAs in core/zsh/45-plugins.zsh) and the CI linters (pinned releases), brew
 # packages float by Homebrew's design; pin a specific one inline (e.g. `brew "foo@1.2"`)
 # only where a version genuinely matters.
+#
+# Desktop apps end in `unless ENV["HOMEBREW_DOTFILES_NO_DESKTOP"]`. `bootstrap.sh --skip
+# desktop` sets it, and so does any `--only` list without `desktop`. By hand, for a Mac that
+# skipped them:  HOMEBREW_DOTFILES_NO_DESKTOP=1 make brew-check
+# The name needs the HOMEBREW_ prefix: brew drops every other variable. Fonts and the
+# 1Password command-line tool are not desktop apps and always install.
 # ════════════════════════════════════════════════════════════════════════════
 
 # ── Taps ──────────────────────────────────────────────────────────────────────
@@ -29,7 +35,7 @@ brew "mas"           # Mac App Store CLI — `mas install <id>` / `mas upgrade`
 #   mas "Reeder.",       id: 1529448980
 
 # ── Terminal & Shell ───────────────────────────────────────────────────────────
-cask "ghostty"
+cask "ghostty" unless ENV["HOMEBREW_DOTFILES_NO_DESKTOP"]
 brew "zsh"
 brew "starship"
 brew "zoxide"
@@ -132,20 +138,20 @@ brew "fastfetch"     # system/host info banner (os/macos.zsh aliases ff → fast
 #
 # ── Window management & keyboard (macOS desktop layer) ──────────────────────────
 # Fully-qualified names auto-tap on install — no separate `tap` lines needed.
-cask "nikitabobko/tap/aerospace"          # tiling WM, TOML-configured, no SIP disable (config: aerospace/)
-brew "FelixKratz/formulae/sketchybar"     # programmable menu bar (config: sketchybar/)
-brew "FelixKratz/formulae/borders"        # JankyBorders — focused-window ring (config: borders/; run via brew services)
-cask "karabiner-elements"                 # keyboard remap: Caps→Ctrl/Esc + Tab-hyper layers (config: karabiner/)
+cask "nikitabobko/tap/aerospace" unless ENV["HOMEBREW_DOTFILES_NO_DESKTOP"] # tiling WM, TOML-configured, no SIP disable (config: aerospace/)
+brew "FelixKratz/formulae/sketchybar" unless ENV["HOMEBREW_DOTFILES_NO_DESKTOP"] # programmable menu bar (config: sketchybar/)
+brew "FelixKratz/formulae/borders" unless ENV["HOMEBREW_DOTFILES_NO_DESKTOP"] # JankyBorders — focused-window ring (config: borders/; run via brew services)
+cask "karabiner-elements" unless ENV["HOMEBREW_DOTFILES_NO_DESKTOP"] # keyboard remap: Caps→Ctrl/Esc + Tab-hyper layers (config: karabiner/)
 
 # ── Launcher ────────────────────────────────────────────────────────────────────
 # App launching is primarily keyboard-first (Karabiner Tab-hyper t/b, AeroSpace
 # alt-enter); Raycast is the GUI complement — its pull is clipboard history,
 # snippets, and the emoji picker, which the keyboard layers don't cover. Settings
 # are GUI/cloud-synced, so there's no dotfile to commit — this just installs the app.
-cask "raycast"
+cask "raycast" unless ENV["HOMEBREW_DOTFILES_NO_DESKTOP"]
 
 # ── 1Password ─────────────────────────────────────────────────────────────────
-cask "1password"
+cask "1password" unless ENV["HOMEBREW_DOTFILES_NO_DESKTOP"]
 cask "1password-cli"
 
 # ── Fonts ─────────────────────────────────────────────────────────────────────

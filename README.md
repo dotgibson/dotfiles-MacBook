@@ -160,7 +160,14 @@ submodule step.
 
 Module groups are `zsh nvim tmux git prompt tools desktop` — the first six come
 from Core, `desktop` is this layer's own (ghostty, fastfetch, aerospace,
-sketchybar, karabiner).
+sketchybar, borders, karabiner).
+
+Leaving out `desktop`, with `--skip desktop` or an `--only` list that does not name it,
+also leaves its apps uninstalled: Ghostty, AeroSpace, SketchyBar, borders, Karabiner,
+Raycast and the 1Password app. The command-line tools, the fonts and the `op` command
+still install. Apps that are already on the Mac stay. The other groups choose only what
+is linked. To check such a Mac against the Brewfile, run
+`HOMEBREW_DOTFILES_NO_DESKTOP=1 make brew-check`.
 
 A real full or `--links-only` run ends by stamping the host's relink state into
 `~/.local/state/dotfiles-core/bootstrap.lock`, which records which Core the box was last
