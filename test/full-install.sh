@@ -58,7 +58,14 @@ check "make brew-check" make brew-check
 
 section "the shell"
 /bin/zsh -lic core-doctor </dev/null 2>&1 | tee "$log/doctor.log"
-if grep -v '✗ expected but missing' "$log/doctor.log" | grep -q '✗'; then bad "core-doctor reports something missing"; else ok "core-doctor misses nothing"; fi
+status="${PIPESTATUS[0]}"
+if ((status != 0)); then
+  bad "core-doctor exited $status"
+elif grep -v '✗ expected but missing' "$log/doctor.log" | grep -q '✗'; then
+  bad "core-doctor reports something missing"
+else
+  ok "core-doctor misses nothing"
+fi
 complaint="$(/bin/zsh -lic true </dev/null 2>&1 >/dev/null)"
 if [[ -z "$complaint" ]]; then ok "zsh starts without a complaint"; else bad "zsh says: $complaint"; fi
 check "up -n" /bin/zsh -lic 'up -n'
