@@ -52,7 +52,7 @@ What belongs **here** is only the OS-native layer: the `Brewfile`, OS overlays, 
   go in `~/.ssh/config.d/*.conf`, which `core/ssh/config` Includes *first*
   (ssh is first-match-wins). `check_ssh_dropins` in `bootstrap.sh` reports the condition.
 - `bootstrap.sh`, `Makefile` — install + dev entry points
-- `test/` — `test-repo.sh` (behavioral), `verify-core.sh` + `check-configs.sh` (gates)
+- `test/` — `test-repo.sh` (behavioral), `verify-core.sh` + `check-configs.sh` (gates); `full-install.sh` installs everything on a throwaway Mac (`full-install.yml`, weekly)
 - `core/` — vendored Core (read-only here; edit upstream in dotfiles-core)
 - `core.lock` — vendored-Core provenance: `core_version`, `core_sha`, `core_branch`
   (may hold a SHA — the fan-out records what was vendored, not a moving branch) and
