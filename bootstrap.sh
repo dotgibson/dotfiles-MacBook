@@ -671,6 +671,27 @@ is_intel_mac() {
   [[ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" != "1" ]]
 }
 
+# install_clt_cli — install the Command Line Tools without a window, for a run over SSH.
+# softwareupdate lists them only while the placeholder file exists; Homebrew's own installer
+# works the same way. sudo asks for the password in the terminal.
+install_clt_cli() {
+  # BOOTSTRAP_CLT_PLACEHOLDER is a test seam: the real path is Apple's, shared by the whole Mac.
+  local placeholder="${BOOTSTRAP_CLT_PLACEHOLDER:-/tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress}" label rc=0
+  touch "$placeholder" || return 1
+  # Left behind, the file keeps every later softwareupdate listing these tools.
+  trap 'rm -f "$placeholder"; on_interrupt' INT TERM
+  label="$(softwareupdate -l 2>/dev/null | sed -n 's/^ *\* *Label: *\(Command Line Tools.*\)$/\1/p' | sort -V | tail -n 1)" || label=""
+  if [[ -n "$label" ]]; then
+    info "installing $label (a large download; sudo asks for your password)"
+    sudo softwareupdate -i "$label" && sudo xcode-select --switch /Library/Developer/CommandLineTools || rc=1
+  else
+    rc=1
+  fi
+  rm -f "$placeholder"
+  trap on_interrupt INT TERM # re-arm the normal interrupt handlers
+  ((rc == 0)) && xcode-select -p >/dev/null 2>&1
+}
+
 # ── provision (Homebrew + packages) ──────────────────────────────────────────
 provision() {
   # Two different Intel Macs. With Homebrew already there the run still works, so this is a
@@ -697,10 +718,22 @@ provision() {
   # /usr/bin/git stub. Exiting here is what actually makes "then re-run" true.
   if ! xcode-select -p >/dev/null 2>&1; then
     say "Xcode Command Line Tools"
-    xcode-select --install 2>/dev/null || true
-    err "Xcode Command Line Tools are required before provisioning"
-    info "finish the CLT installer window that just opened, then re-run: ./bootstrap.sh"
-    exit 1
+    # Over SSH that window opens on the Mac's own screen, where nobody may be sitting. Install
+    # from the command line instead, which does wait, so the run carries on by itself.
+    if [[ -n "${SSH_CONNECTION:-}" ]]; then
+      if ! install_clt_cli; then
+        err "Xcode Command Line Tools are required before provisioning, and could not be installed over SSH"
+        info "on the Mac's own screen run: xcode-select --install"
+        info "then re-run: ./bootstrap.sh"
+        exit 1
+      fi
+      ok "Xcode Command Line Tools installed"
+    else
+      xcode-select --install 2>/dev/null || true
+      err "Xcode Command Line Tools are required before provisioning"
+      info "finish the CLT installer window that just opened, then re-run: ./bootstrap.sh"
+      exit 1
+    fi
   fi
   # `--no-brew` promises "skip Homebrew/brew bundle", but NO_BREW previously gated only the
   # bundle below — so on a fresh Mac the flag still downloaded and ran the Homebrew

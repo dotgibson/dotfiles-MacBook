@@ -105,8 +105,9 @@ The `Brewfile` is a Ruby DSL (`brew bundle`); everything else is shell + config 
 ### Prerequisites
 
 A Mac and the Xcode [Command Line Tools](https://developer.apple.com/documentation/xcode/command-line-tools)
-(`xcode-select --install`) — that brings Git. `bootstrap.sh` provisions the rest
-via Homebrew. Already have a Mac configured a different way? See the
+(`xcode-select --install`) — that brings Git. Without them `bootstrap.sh` opens Apple's
+installer window and stops; over SSH it installs them from the command line and carries on.
+It provisions the rest via Homebrew. Already have a Mac configured a different way? See the
 [migration guide][migration] to move onto this layout safely.
 
 ### Intel Macs

@@ -381,7 +381,7 @@ prov_run() { # prov_run <BOOTSTRAP_BREW value> [bootstrap args...] → OUT, RC
   shift
   OUT="$(HOME="$PHOME" PATH="$PBIN:$PATH" \
     BOOTSTRAP_BREW="$brewpath" BOOTSTRAP_PRE_COMMIT="$PBIN/pre-commit" BOOTSTRAP_MISE="$PBIN/mise" \
-    BOOTSTRAP_ALLOW_NON_DARWIN=1 NO_COLOR=1 \
+    BOOTSTRAP_ALLOW_NON_DARWIN=1 NO_COLOR=1 SSH_CONNECTION="${PROV_SSH:-}" \
     https_proxy=http://127.0.0.1:1 HTTPS_PROXY=http://127.0.0.1:1 ALL_PROXY=http://127.0.0.1:1 \
     bash "$REPO/bootstrap.sh" "$@" 2>&1)"
   RC=$?
@@ -432,6 +432,50 @@ else
       no "missing CLT: the GUI installer was spawned" "--install never ran"
     fi
   fi
+fi
+prov_clean
+
+# ── case 1a: the same over SSH → install them from the command line ───────────
+# xcode-select answers "installed" only after the sudo stub has run softwareupdate -i.
+clt_ssh_case() { # clt_ssh_case <label softwareupdate lists, or ""> → OUT, RC
+  local t
+  prov_sandbox
+  # shellcheck disable=SC2016  # $0/$1 must expand when the STUB runs, not when it is written
+  printf '#!/bin/sh\n[ "$1" = --install ] && { touch "$0.install-called"; exit 0; }\n[ -f "%s/clt" ]\n' "$PBIN" >"$PBIN/xcode-select"
+  # shellcheck disable=SC2016
+  printf '#!/bin/sh\nif [ "$1" = -l ]; then printf "* Label: Safari27.1\\n\\tTitle: Safari\\n%s"; else [ -n "${CLT_STOP:-}" ] && { ls "$BOOTSTRAP_CLT_PLACEHOLDER" >"$0.seen"; kill -TERM "$PPID"; exit 1; }; echo "$2" >"%s/clt"; fi\n' "${1:+* Label: $1\\n}" "$PBIN" >"$PBIN/softwareupdate"
+  # shellcheck disable=SC2016
+  printf '#!/bin/sh\ncase "$1" in softwareupdate) exec "$@" ;; esac\nexit 0\n' >"$PBIN/sudo"
+  chmod +x "$PBIN/xcode-select" "$PBIN/softwareupdate" "$PBIN/sudo"
+  for t in xcode-select softwareupdate sudo; do
+    shim_wins "$PBIN" "$t" || return 1
+  done
+  export BOOTSTRAP_CLT_PLACEHOLDER="$PBIN/placeholder"
+  PROV_SSH="192.0.2.1 50000 192.0.2.2 22" prov_run /nonexistent/brew --no-brew
+}
+if clt_ssh_case "Command Line Tools for Xcode 26.4-26.4"; then
+  assert_eq "missing CLT over SSH: installs the listed tools" "Command Line Tools for Xcode 26.4-26.4" "$(cat "$PBIN/clt" 2>/dev/null)"
+  assert_contains "missing CLT over SSH: the run carries on" "$OUT" "skipping brew bundle"
+  if [[ -f "$PBIN/xcode-select.install-called" ]]; then
+    no "missing CLT over SSH: opens no window" "xcode-select --install ran"
+  else
+    ok "missing CLT over SSH: opens no window"
+  fi
+  prov_clean
+  clt_ssh_case ""
+  assert_eq "missing CLT over SSH, none offered: exits 1" 1 "$RC"
+  assert_contains "missing CLT over SSH, none offered: says where to install them" "$OUT" "on the Mac's own screen run: xcode-select --install"
+  prov_clean
+  # The stub is run by bootstrap itself (sudo execs it), so its parent is the run to stop.
+  CLT_STOP=1 clt_ssh_case "Command Line Tools for Xcode 26.4-26.4"
+  assert_eq "stopped during the CLT download: exits 130" 130 "$RC"
+  if [[ -s "$PBIN/softwareupdate.seen" && ! -e "$PBIN/placeholder" ]]; then
+    ok "stopped during the CLT download: Apple's marker file is removed"
+  else
+    no "stopped during the CLT download: Apple's marker file is removed" "seen: $(cat "$PBIN/softwareupdate.seen" 2>&1)"
+  fi
+else
+  skipt "missing CLT over SSH (a stub cannot win the PATH race here)"
 fi
 prov_clean
 
